@@ -1,0 +1,164 @@
+import os
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, filters, ContextTypes
+
+TOKEN = os.environ.get("BOT_TOKEN")
+WHATSAPP_NUMBER = "2348076446822"
+PHONE_NUMBER = "+2348076446822"
+COMPANY = "H&S CLEANING AND FUMIGATION SERVICES LTD"
+
+# ✅ YOUR REAL ACCOUNT DETAILS
+BANK_NAME = "OPay / PalmPay"
+ACCOUNT_NUMBER = "8076446822"
+ACCOUNT_NAME = "Dare Samuel Olusegun"
+
+def main_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🧹 Our Services & Prices", callback_data="services")],
+        [InlineKeyboardButton("📅 Book Cleaning / Fumigation", callback_data="book")],
+        [InlineKeyboardButton("💰 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("💬 Chat on WhatsApp", url=f"https://wa.me/{WHATSAPP_NUMBER}?text=Hello%20H%26S%20Cleaning,%20I%20want%20to%20book")],
+        [InlineKeyboardButton("📞 Call Us", callback_data="call")],
+        [InlineKeyboardButton("⭐ Reviews / About Us", callback_data="about")],
+    ])
+
+def services_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🏠 House Cleaning", callback_data="svc_house")],
+        [InlineKeyboardButton("🏢 Office Cleaning", callback_data="svc_office")],
+        [InlineKeyboardButton("🪳 Fumigation - Cockroach / Rats", callback_data="svc_fumigation")],
+        [InlineKeyboardButton("🛋️ Sofa / Carpet / Mattress", callback_data="svc_sofa")],
+        [InlineKeyboardButton("🏗️ After Construction Cleaning", callback_data="svc_construction")],
+        [InlineKeyboardButton("🚽 Deep Toilet / Kitchen Cleaning", callback_data="svc_deep")],
+        [InlineKeyboardButton("💰 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("📅 Book Now", callback_data="book")],
+        [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+    ])
+
+def back_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("💰 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("📅 Book Now", callback_data="book")],
+        [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+    ])
+
+def payment_text():
+    return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* {ACCOUNT_NUMBER}\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Send receipt on WhatsApp: {PHONE_NUMBER}\n3. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received.\n\nTap Book Now after payment."
+
+SERVICES = {
+    "svc_house": "🏠 *HOUSE CLEANING - FIXED PRICE*\n\nWe clean your full house - rooms, parlour, kitchen, toilets, windows.\n\n*FIXED PRICE:*\n• Self Contained: ₦35,000\n• 2 Bedroom Flat: ₦55,000\n• 3 Bedroom Flat: ₦75,000\n• 4 Bedroom Flat: ₦95,000\n• Duplex / 5 Bedroom: ₦120,000\n\n⚠️ *Note:* Additional charges may apply if the place is very rough / dirty. We will tell you before we start.\n\nWe bring our own chemicals and machines. You just relax.",
+    "svc_office": "🏢 *OFFICE CLEANING*\n\nDaily / Weekly / Monthly cleaning for shops, schools, churches, companies.\n\n*Price:*\n• Small Office: ₦30,000 / visit\n• Medium Office: ₦50,000 / visit\n• Monthly Contract: From ₦120,000 / month\n\nWe clean desks, floors, toilets, windows, and take out trash.\n\n⚠️ Additional charges if office is very rough.",
+    "svc_fumigation": "🪳 *FUMIGATION - COCKROACH, RATS, MOSQUITOES, BEDBUGS*\n\nWe kill cockroaches, rats, mosquitoes, ants, bedbugs, termites.\n\n*Price:*\n• Self Contained: ₦15,000\n• 2 Bedroom: ₦30,000\n• 3 Bedroom: ₦40,000\n• 4 Bedroom: ₦55,000\n• Full House / Office: ₦70,000+\n\nSafe chemicals. No smell after 2 hours. 1 Month Guarantee - if they come back, we come back FREE.\n\n⚠️ Additional charges if infestation is very bad.",
+    "svc_sofa": "🛋️ *SOFA / CARPET / MATTRESS CLEANING*\n\nWe wash and dry your sofa, carpet, mattress, curtains.\n\n*Price:*\n• 3-Seater Sofa: ₦25,000\n• Full Sofa Set: ₦45,000\n• Carpet: ₦15,000 - ₦35,000\n• Mattress: ₦20,000\n\nYour sofa will look new again. Dries same day.\n\n⚠️ Additional charges if very dirty / stained.",
+    "svc_construction": "🏗️ *AFTER CONSTRUCTION CLEANING*\n\nJust finished building? We remove cement, paint, dust and make it ready to move in.\n\n*Price:* From ₦70,000 depending on size.\n\nCall us for free inspection. Additional charges if very rough.",
+    "svc_deep": "🚽 *DEEP TOILET & KITCHEN CLEANING*\n\nWe remove stains, germs, bad smell from toilets, tiles, kitchen, sink.\n\n*Price:* From ₦20,000\n\nPerfect for move-in, party, or weekend cleaning.",
+}
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.user_data.clear()
+    await update.message.reply_text(
+        f"Welcome to *{COMPANY}* 🧹✨\n\nWe make your home and office clean, fresh and germ-free.\n\n📍 Lagos - We come to you!\n📞 +2348076446822\n\nWhat do you need today? Tap below 👇",
+        parse_mode="Markdown", reply_markup=main_keyboard()
+    )
+
+async def services_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("🧹 *Our Services & Prices*\n\nTap any service to see price 👇", parse_mode="Markdown", reply_markup=services_keyboard())
+
+async def book_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.user_data["booking_step"] = "service"
+    await update.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need? Type: House Cleaning, Fumigation, Sofa Cleaning, etc.", parse_mode="Markdown")
+
+async def call_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f"📞 *Call Us Now*\n\nPhone: {PHONE_NUMBER}\nWhatsApp: {PHONE_NUMBER}\n\nMonday - Saturday, 7am - 7pm.", parse_mode="Markdown", reply_markup=back_keyboard())
+
+async def about_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("⭐ *About H&S*\n\nProfessional cleaning company in Lagos.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ 1 Month Guarantee on Fumigation\n✅ Same Day Service\n\n📞 +2348076446822", parse_mode="Markdown", reply_markup=back_keyboard())
+
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    data = query.data
+    if data == "menu":
+        await query.message.reply_text("Main Menu 👇", reply_markup=main_keyboard()); return
+    if data == "services":
+        await query.message.reply_text("🧹 *Our Services & Prices*\n\nTap any service to see price 👇", parse_mode="Markdown", reply_markup=services_keyboard()); return
+    if data == "payment":
+        await query.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if data in SERVICES:
+        await query.message.reply_text(SERVICES[data], parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if data == "call":
+        await query.message.reply_text(f"📞 *Call Us Now*\n\nPhone: {PHONE_NUMBER}\nWhatsApp: {PHONE_NUMBER}\n\nWe are available Monday - Saturday, 7am - 7pm.\n\nTap Book Now to book.", parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if data == "about":
+        await query.message.reply_text("⭐ *About H&S*\n\nWe are a professional cleaning company in Lagos.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ We bring our own machines\n✅ 1 Month Guarantee on Fumigation\n✅ Fast - Same day service available\n\n📞 +2348076446822\n\n*Our customers say:*\n\"They cleaned my 3-bedroom in 3 hours, very neat!\" - Mrs. Adebayo, Lekki\n\"No more cockroaches after fumigation!\" - Mr. Chinedu, Ikeja", parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if data == "book":
+        context.user_data["booking_step"] = "service"
+        await query.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need?\n\nType one:\n`House Cleaning`\n`Office Cleaning`\n`Fumigation`\n`Sofa Cleaning`\n`After Construction`\n`Deep Cleaning`", parse_mode="Markdown"); return
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = update.message.text.strip()
+    low = text.lower()
+    step = context.user_data.get("booking_step")
+    if low in ["hi","hello","hey","menu","/start","start"]:
+        context.user_data.clear()
+        await update.message.reply_text(f"Welcome back to *{COMPANY}* 🧹\n\nWhat do you need today?", parse_mode="Markdown", reply_markup=main_keyboard()); return
+    if low in ["services","price","prices","price list"]:
+        await update.message.reply_text("🧹 *Our Services & Prices* 👇", reply_markup=services_keyboard()); return
+    if "payment" in low or "account" in low or "pay" in low or "upfront" in low:
+        await update.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if step == "service":
+        context.user_data["service"] = text
+        context.user_data["booking_step"] = "name"
+        await update.message.reply_text("📅 *Booking - Step 2 of 4*\n\nWhat is your full name?"); return
+    if step == "name":
+        context.user_data["name"] = text
+        context.user_data["booking_step"] = "location"
+        await update.message.reply_text("📅 *Booking - Step 3 of 4*\n\nWhat is your location / address?\nExample: Lekki Phase 1, Lagos"); return
+    if step == "location":
+        context.user_data["location"] = text
+        context.user_data["booking_step"] = "date"
+        await update.message.reply_text("📅 *Booking - Step 4 of 4*\n\nWhen do you want us to come?\nExample: Tomorrow morning / Saturday 10am\n\nAlso type your phone number in same message."); return
+    if step == "date":
+        context.user_data["date"] = text
+        context.user_data["booking_step"] = None
+        s = context.user_data.get("service","")
+        n = context.user_data.get("name","")
+        loc = context.user_data.get("location","")
+        await update.message.reply_text(
+            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {text}\n\n" + payment_text() + "\n\nPlease send your receipt on WhatsApp after payment.",
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=f"https://wa.me/{WHATSAPP_NUMBER}?text=Hello%20H%26S,%20I%20just%20booked%20{s}%20in%20{loc}")],
+                [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+            ])
+        )
+        return
+    if "fumigat" in low or "cockroach" in low or "rat" in low or "bedbug" in low:
+        await update.message.reply_text(SERVICES["svc_fumigation"], parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if "sofa" in low or "carpet" in low or "mattress" in low:
+        await update.message.reply_text(SERVICES["svc_sofa"], parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if "office" in low:
+        await update.message.reply_text(SERVICES["svc_office"], parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if "house" in low or "home" in low:
+        await update.message.reply_text(SERVICES["svc_house"], parse_mode="Markdown", reply_markup=back_keyboard()); return
+    if "price" in low or "how much" in low or "cost" in low:
+        await update.message.reply_text("Here are our prices 👇", reply_markup=services_keyboard()); return
+    if "book" in low:
+        context.user_data["booking_step"] = "service"
+        await update.message.reply_text("📅 *Booking - Step 1 of 4*\n\nWhat do you need? Type: House Cleaning, Fumigation, Sofa Cleaning, etc.", parse_mode="Markdown"); return
+    await update.message.reply_text(f"Hello! Welcome to *{COMPANY}* 🧹\n\nI can help you book cleaning or fumigation.\n\nTap below to see services or book:", parse_mode="Markdown", reply_markup=main_keyboard())
+
+def main():
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("services", services_cmd))
+    app.add_handler(CommandHandler("book", book_cmd))
+    app.add_handler(CommandHandler("prices", services_cmd))
+    app.add_handler(CommandHandler("call", call_cmd))
+    app.add_handler(CommandHandler("about", about_cmd))
+    app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    print("H&S Bot is running...")
+    app.run_polling(drop_pending_updates=True)
+
+if __name__ == "__main__":
+    main()
