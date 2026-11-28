@@ -157,6 +157,38 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     data = query.data
+    # OWNER ONLY - Confirm Payment Received
+    if data.startswith("confirm_"):
+        # Only owner can tap this
+        if query.from_user.id != OWNER_ID:
+            await query.message.reply_text("Sorry, only H&S owner can confirm payment.")
+            return
+        try:
+            customer_id = int(data.split("_")[1])
+        except:
+            await query.message.reply_text("Error: could not find customer.")
+            return
+        # Send to customer
+        try:
+            await context.bot.send_message(chat_id=customer_id, text="✅ *PAYMENT RECEIVED!*\n\nThank you 🙏 We have received your payment.\n\nYour booking is now *CONFIRMED* ✅\n\nWe will call you to confirm your date and time. Please keep your phone close.\n\nFor any question, call us: +2348076446822\n\nThank you for choosing H&S Cleaning! 🧹✨", parse_mode="Markdown", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("💬 Chat on WhatsApp", url=WHATSAPP_LINK)],[InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")]]))
+            await query.message.reply_text("✅ Done! Customer has been told: Payment Received, Booking Confirmed.")
+        except Exception as e:
+            await query.message.reply_text(f"❌ Could not send to customer. Maybe they blocked bot or have not started bot. Error: {e}\n\nPlease call / WhatsApp them directly.")
+        return
+    if data.startswith("reject_"):
+        if query.from_user.id != OWNER_ID:
+            await query.message.reply_text("Sorry, only H&S owner can do this.")
+            return
+        try:
+            customer_id = int(data.split("_")[1])
+        except:
+            return
+        try:
+            await context.bot.send_message(chat_id=customer_id, text="⚠️ *PAYMENT NOT CONFIRMED*\n\nSorry, we could not confirm your receipt. Please check and send a clearer receipt photo HERE and on WhatsApp: +2348076446822\n\nOr call us: +2348076446822", parse_mode="Markdown")
+            await query.message.reply_text("Done! Customer told to resend clearer receipt.")
+        except Exception as e:
+            await query.message.reply_text(f"Could not send to customer: {e}")
+        return
     if data == "menu":
         await query.message.reply_text("Main Menu 👇", reply_markup=main_keyboard()); return
     if data == "services":
@@ -182,7 +214,13 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             loc = context.user_data.get("location", "")
             d = context.user_data.get("date", "")
             ph = context.user_data.get("phone", "")
-            await context.bot.send_message(chat_id=OWNER_ID, text=f"✅ *CUSTOMER SAYS: I HAVE SENT MY RECEIPT!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck your chat / WhatsApp for their receipt photo and confirm them!", parse_mode="Markdown")
+            await context.bot.send_message(chat_id=OWNER_ID, text=f"✅ *CUSTOMER SAYS: I HAVE SENT MY RECEIPT!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck your chat / WhatsApp for their receipt photo and confirm them!\n\n👇 Tap below to tell customer Payment Received:",
+                parse_mode="Markdown",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("✅ Payment Received - Confirm Customer", callback_data=f"confirm_{user.id}")],
+                    [InlineKeyboardButton("❌ Receipt Not Clear - Ask To Resend", callback_data=f"reject_{user.id}")],
+                ])
+            )
         except Exception as e:
             print(f"Receipt alert failed: {e}")
         return
@@ -227,7 +265,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             loc = context.user_data.get("location", "")
             d = context.user_data.get("date", "")
             ph = context.user_data.get("phone", "")
-            await context.bot.send_message(chat_id=OWNER_ID, text=f"✅ *CUSTOMER SAYS: I HAVE SENT MY RECEIPT!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck your chat / WhatsApp for their receipt photo and confirm them!", parse_mode="Markdown")
+            await context.bot.send_message(chat_id=OWNER_ID, text=f"✅ *CUSTOMER SAYS: I HAVE SENT MY RECEIPT!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck your chat / WhatsApp for their receipt photo and confirm them!\n\n👇 Tap below to tell customer Payment Received:",
+                parse_mode="Markdown",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("✅ Payment Received - Confirm Customer", callback_data=f"confirm_{user.id}")],
+                    [InlineKeyboardButton("❌ Receipt Not Clear - Ask To Resend", callback_data=f"reject_{user.id}")],
+                ])
+            )
         except Exception as e:
             print(f"Receipt alert failed: {e}")
         return
@@ -313,8 +357,12 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await context.bot.send_photo(
             chat_id=OWNER_ID,
             photo=update.message.photo[-1].file_id,
-            caption=f"🧾 *NEW PAYMENT RECEIPT!*\n\n*Name:* {name}\n*Service:* {service}\n*Location:* {location}\n*Date:* {date}\n*Phone:* {phone}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck and confirm this customer.",
-            parse_mode="Markdown"
+            caption=f"🧾 *NEW PAYMENT RECEIPT!*\n\n*Name:* {name}\n*Service:* {service}\n*Location:* {location}\n*Date:* {date}\n*Phone:* {phone}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck and confirm this customer.\n\n👇 Tap below to tell customer Payment Received:",
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("✅ Payment Received - Confirm Customer", callback_data=f"confirm_{user.id}")],
+                [InlineKeyboardButton("❌ Receipt Not Clear - Ask To Resend", callback_data=f"reject_{user.id}")],
+            ])
         )
     except Exception as e:
         print(f"Photo forward failed: {e}")
