@@ -105,6 +105,7 @@ def back_keyboard():
 def payment_keyboard():
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("📋 Tap To Copy Account Number", callback_data="copy_account")],
+        [InlineKeyboardButton("✅ I Have Sent My Receipt", callback_data="receipt_sent")],
         [InlineKeyboardButton("📅 Book Now", callback_data="book")],
         [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=WHATSAPP_LINK)],
         [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
@@ -114,13 +115,13 @@ def payment_text():
     return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* Tap to copy 👇\n`{ACCOUNT_NUMBER}`\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Tap the account number above to copy it\n3. Send your receipt photo HERE in this chat AND on WhatsApp: {PHONE_NUMBER}\n4. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received."
 
 SERVICES = {
-    "svc_house": "🏠 *HOUSE CLEANING - FIXED PRICE*\n\nWe clean your full house - rooms, parlour, kitchen, toilets, windows.\n\n*FIXED PRICE:*\n• Self Contained: ₦35,000\n• 2 Bedroom Flat: ₦55,000\n• 3 Bedroom Flat: ₦75,000\n• 4 Bedroom Flat: ₦95,000\n• Duplex / 5 Bedroom: ₦120,000\n\n⚠️ *Note:* Additional charges may apply if the place is very rough / dirty. We will tell you before we start.\n\nWe bring our own chemicals and machines. You just relax.",
-    "svc_office": "🏢 *OFFICE CLEANING*\n\nDaily / Weekly / Monthly cleaning for shops, schools, churches, companies.\n\n*Price:*\n• Small Office: ₦30,000 / visit\n• Medium Office: ₦50,000 / visit\n• Monthly Contract: From ₦120,000 / month\n\nWe clean desks, floors, toilets, windows, and take out trash.\n\n⚠️ Additional charges if office is very rough.",
-    "svc_fumigation": "🪳 *FUMIGATION - COCKROACH, RATS, MOSQUITOES, BEDBUGS*\n\nWe kill cockroaches, rats, mosquitoes, ants, bedbugs, termites.\n\n*Price:*\n• Self Contained: ₦15,000\n• 2 Bedroom: ₦30,000\n• 3 Bedroom: ₦40,000\n• 4 Bedroom: ₦55,000\n• Full House / Office: ₦70,000+\n\n*Chemical We Use - Sulvet:*\n• 2 Bedroom: 1 Keg = 5 Litres\n• 3 Bedroom: 1 Keg = 5 Litres can also do it, depending on size and how rough it is\n• 4 Bedroom Upward / Duplex: 2 Kegs = 10 Litres (5 Litres + 5 Litres)\n\nSafe chemicals. No smell after 2 hours. 1 Month Guarantee - if they come back, we come back FREE.\n\n⚠️ Additional charges if infestation is very bad.",
+    "svc_house": "🏠 *HOUSE CLEANING - FIXED PRICE*\n\nWe clean your full house - rooms, parlour, kitchen, toilets, windows.\n\n*FIXED PRICE:*\n• Self Contained: ₦35,000\n• 2 Bedroom Flat: ₦55,000\n• 3 Bedroom Flat: ₦75,000\n• 4 Bedroom Flat: ₦95,000\n• Duplex / 5 Bedroom: ₦120,000\n\n*Chemical For Cleaning:*\n• We use Sulvet chemical for cleaning.\n• Normally 1 keg is enough.\n• ⚠️ If 2 kegs of chemical is needed, there will be extra cost. We will tell you before we start.\n\n⚠️ *Note:* Additional charges may apply if the place is very rough / dirty. We will tell you before we start.\n\nWe bring our own chemicals and machines. You just relax.",
+    "svc_office": "🏢 *OFFICE CLEANING*\n\nDaily / Weekly / Monthly cleaning for shops, schools, churches, companies.\n\n*Price:*\n• Small Office: ₦30,000 / visit\n• Medium Office: ₦50,000 / visit\n• Monthly Contract: From ₦120,000 / month\n\nWe clean desks, floors, toilets, windows, and take out trash.\n\n⚠️ If 2 kegs of chemical is needed, there will be extra cost.\n⚠️ Additional charges if office is very rough.",
+    "svc_fumigation": "🪳 *FUMIGATION - COCKROACH, RATS, MOSQUITOES, BEDBUGS*\n\nWe kill cockroaches, rats, mosquitoes, ants, bedbugs, termites.\n\n*Price:*\n• Self Contained: ₦15,000\n• 2 Bedroom: ₦30,000\n• 3 Bedroom: ₦40,000\n• 4 Bedroom: ₦55,000\n• Full House / Office: ₦70,000+\n\nSafe chemicals. No smell after 2 hours. 1 Month Guarantee - if they come back, we come back FREE.\n\n⚠️ Additional charges if infestation is very bad.",
     "svc_sofa": "🛋️ *SOFA / CARPET / MATTRESS CLEANING*\n\nWe wash and dry your sofa, carpet, mattress, curtains.\n\n*Price:*\n• 3-Seater Sofa: ₦25,000\n• Full Sofa Set: ₦45,000\n• Carpet: ₦15,000 - ₦35,000\n• Mattress: ₦20,000\n\nYour sofa will look new again. Dries same day.\n\n⚠️ Additional charges if very dirty / stained.",
-    "svc_construction": "🏗️ *AFTER CONSTRUCTION CLEANING*\n\nJust finished building? We remove cement, paint, dust and make it ready to move in.\n\n*Price:* From ₦70,000 depending on size.\n\nCall us for free inspection. Additional charges if very rough.",
-    "svc_building_wash": "🏠 *BUILDING WASHING - FOR HOUSES ALREADY LIVING IN*\n\nYou are already living in the house but it is dirty? We wash it for you!\n\nWe wash:\n• Walls - inside and outside\n• Toilets / Closet - we make it WHITE again ✨\n• Tiles, Bathroom, Kitchen\n• Floors, Windows\n\n*Price:* From ₦40,000 depending on size of house.\n\nYour house will look like new again, even though you are living inside.\n\n⚠️ Additional charges if very dirty.",
-    "svc_deep": "🚽 *DEEP TOILET & KITCHEN CLEANING*\n\nWe remove stains, germs, bad smell from toilets, tiles, kitchen, sink.\n\n*Price:* From ₦20,000\n\nPerfect for move-in, party, or weekend cleaning.",
+    "svc_construction": "🏗️ *AFTER CONSTRUCTION CLEANING*\n\nJust finished building? We remove cement, paint, dust and make it ready to move in.\n\n*Price:* From ₦70,000 depending on size.\n\n⚠️ If 2 kegs of chemical is needed, there will be extra cost.\nCall us for free inspection. Additional charges if very rough.",
+    "svc_building_wash": "🏠 *BUILDING WASHING - FOR HOUSES ALREADY LIVING IN*\n\nYou are already living in the house but it is dirty? We wash it for you!\n\nWe wash:\n• Walls - inside and outside\n• Toilets / Closet - we make it WHITE again ✨\n• Tiles, Bathroom, Kitchen\n• Floors, Windows\n\n*Price:* From ₦40,000 depending on size of house.\n\nYour house will look like new again, even though you are living inside.\n\n⚠️ If 2 kegs of chemical is needed, there will be extra cost.\n⚠️ Additional charges if very dirty.",
+    "svc_deep": "🚽 *DEEP TOILET & KITCHEN CLEANING*\n\nWe remove stains, germs, bad smell from toilets, tiles, kitchen, sink.\n\n*Price:* From ₦20,000\n\nPerfect for move-in, party, or weekend cleaning.\n\n⚠️ If 2 kegs of chemical is needed, there will be extra cost.",
 }
 
 BOOK_MAP = {
@@ -164,6 +165,27 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=payment_keyboard()); return
     if data == "copy_account":
         await query.message.reply_text(f"Tap the number below to copy it:\n`{ACCOUNT_NUMBER}`\n\nBank: {BANK_NAME}\nName: {ACCOUNT_NAME}", parse_mode="Markdown", reply_markup=payment_keyboard()); return
+    if data == "receipt_sent":
+        await query.message.reply_text(
+            "✅ *Thank you! Receipt noted.*\n\nWe have received your message that you have sent your receipt. 🙏\n\nPlease make sure you also sent the receipt photo HERE or on WhatsApp, so we can check it.\n\nWe will confirm your booking shortly. We will call you.",
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=WHATSAPP_LINK)],
+                [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+            ])
+        )
+        try:
+            user = query.from_user
+            username = f"@{user.username}" if user.username else "No username"
+            s = context.user_data.get("service", "")
+            n = context.user_data.get("name", "")
+            loc = context.user_data.get("location", "")
+            d = context.user_data.get("date", "")
+            ph = context.user_data.get("phone", "")
+            await context.bot.send_message(chat_id=OWNER_ID, text=f"✅ *CUSTOMER SAYS: I HAVE SENT MY RECEIPT!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck your chat / WhatsApp for their receipt photo and confirm them!", parse_mode="Markdown")
+        except Exception as e:
+            print(f"Receipt alert failed: {e}")
+        return
     if data in SERVICES:
         await query.message.reply_text(SERVICES[data], parse_mode="Markdown", reply_markup=back_keyboard()); return
     if data == "call":
@@ -188,6 +210,27 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("🧹 *Our Services & Prices* 👇", reply_markup=services_keyboard()); return
     if "payment" in low or "account" in low or "pay" in low or "upfront" in low:
         await update.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=payment_keyboard()); return
+    if low in ["i have sent it","i have sent it.","i sent it","i've sent it","sent","i have sent","receipt sent","i have paid","i paid","i have sent receipt"]:
+        await update.message.reply_text(
+            "✅ *Thank you! Receipt noted.*\n\nWe have received your message that you have sent your receipt. 🙏\n\nPlease make sure you also sent the receipt photo HERE or on WhatsApp, so we can check it.\n\nWe will confirm your booking shortly.",
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=WHATSAPP_LINK)],
+                [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+            ])
+        )
+        try:
+            user = update.message.from_user
+            username = f"@{user.username}" if user.username else "No username"
+            s = context.user_data.get("service", "")
+            n = context.user_data.get("name", "")
+            loc = context.user_data.get("location", "")
+            d = context.user_data.get("date", "")
+            ph = context.user_data.get("phone", "")
+            await context.bot.send_message(chat_id=OWNER_ID, text=f"✅ *CUSTOMER SAYS: I HAVE SENT MY RECEIPT!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck your chat / WhatsApp for their receipt photo and confirm them!", parse_mode="Markdown")
+        except Exception as e:
+            print(f"Receipt alert failed: {e}")
+        return
     if step == "service":
         context.user_data["service"] = text
         context.user_data["booking_step"] = "name"
@@ -226,9 +269,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         d = context.user_data.get("date","")
         ph = context.user_data.get("phone","")
         await update.message.reply_text(
-            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n\n" + payment_text() + "\n\n🧾 Please send your payment receipt photo HERE in this chat AND on WhatsApp after payment, so we can confirm you quickly.",
+            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n\n" + payment_text() + "\n\n🧾 Please send your payment receipt photo HERE in this chat AND on WhatsApp after payment, then tap *I Have Sent My Receipt* below.",
             parse_mode="Markdown",
             reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("✅ I Have Sent My Receipt", callback_data="receipt_sent")],
                 [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=f"https://wa.me/{WHATSAPP_NUMBER}?text=Hello%20H%26S,%20I%20just%20booked%20{s}%20in%20{loc}")],
                 [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
             ])
