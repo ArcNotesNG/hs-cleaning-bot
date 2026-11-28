@@ -1,4 +1,6 @@
 import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, filters, ContextTypes
 
@@ -15,6 +17,21 @@ OWNER_ID = 8970781718
 BANK_NAME = "OPay / PalmPay"
 ACCOUNT_NUMBER = "8076446822"
 ACCOUNT_NAME = "Dare Samuel Olusegun"
+
+# ✅ FIX FOR RENDER FREE - FAKE WEBSITE PORT SO RENDER SAYS "LIVE"
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"H&S Bot is running!")
+    def log_message(self, *args):
+        pass
+
+def keep_alive():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+threading.Thread(target=keep_alive, daemon=True).start()
 
 def main_keyboard():
     return InlineKeyboardMarkup([
@@ -66,7 +83,6 @@ def payment_keyboard():
     ])
 
 def payment_text():
-    # ✅ Account number in `code` = TAP TO COPY in Telegram
     return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* Tap to copy 👇\n`{ACCOUNT_NUMBER}`\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Tap the account number above to copy it\n3. Send receipt on WhatsApp: {PHONE_NUMBER}\n4. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received."
 
 SERVICES = {
@@ -117,7 +133,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if data == "payment":
         await query.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=payment_keyboard()); return
     if data == "copy_account":
-        # ✅ Sends ONLY the number in copy box - easiest to copy
         await query.message.reply_text(f"Tap the number below to copy it:\n`{ACCOUNT_NUMBER}`\n\nBank: {BANK_NAME}\nName: {ACCOUNT_NAME}", parse_mode="Markdown", reply_markup=payment_keyboard()); return
     if data in SERVICES:
         await query.message.reply_text(SERVICES[data], parse_mode="Markdown", reply_markup=back_keyboard()); return
@@ -169,7 +184,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
             ])
         )
-        # ✅ SEND ALERT TO YOU - OWNER
         try:
             user = update.message.from_user
             username = f"@{user.username}" if user.username else "No username"
