@@ -136,7 +136,7 @@ BOOK_MAP = {
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data.clear()
     await update.message.reply_text(
-        f"Welcome to *{COMPANY}* 🧹✨\n\nWe make your home and office clean, fresh and germ-free.\n\n📍 Lagos - We come to you!\n📞 +2348076446822\n\nWhat do you need today? Tap below 👇",
+        f"Welcome to *{COMPANY}* 🧹✨\n\nWe make your home and office clean, fresh and germ-free.\n\n📍 Lagos & Ibadan - We come to you!\n📞 +2348076446822\n\nWhat do you need today? Tap below 👇",
         parse_mode="Markdown", reply_markup=main_keyboard()
     )
 
@@ -150,7 +150,7 @@ async def call_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"📞 *Call Us Now*\n\nPhone: {PHONE_NUMBER}\nWhatsApp: {PHONE_NUMBER}\n\nMonday - Saturday, 7am - 7pm.", parse_mode="Markdown", reply_markup=back_keyboard())
 
 async def about_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("⭐ *About H&S*\n\nProfessional cleaning company in Lagos.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ 1 Month Guarantee on Fumigation\n✅ Same Day Service\n\n📞 +2348076446822", parse_mode="Markdown", reply_markup=back_keyboard())
+    await update.message.reply_text("⭐ *About H&S*\n\nProfessional cleaning company in Lagos & Ibadan.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ 1 Month Guarantee on Fumigation\n✅ Same Day Service\n\n📞 +2348076446822", parse_mode="Markdown", reply_markup=back_keyboard())
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
@@ -169,7 +169,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if data == "call":
         await query.message.reply_text(f"📞 *Call Us Now*\n\nPhone: {PHONE_NUMBER}\nWhatsApp: {PHONE_NUMBER}\n\nWe are available Monday - Saturday, 7am - 7pm.\n\nTap Book Now to book.", parse_mode="Markdown", reply_markup=back_keyboard()); return
     if data == "about":
-        await query.message.reply_text("⭐ *About H&S*\n\nWe are a professional cleaning company in Lagos.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ We bring our own machines\n✅ 1 Month Guarantee on Fumigation\n✅ Fast - Same day service available\n\n📞 +2348076446822\n\n*Our customers say:*\n\"They cleaned my 3-bedroom in 3 hours, very neat!\" - Mrs. Adebayo, Lekki\n\"No more cockroaches after fumigation!\" - Mr. Chinedu, Ikeja", parse_mode="Markdown", reply_markup=back_keyboard()); return
+        await query.message.reply_text("⭐ *About H&S*\n\nWe are a professional cleaning company in Lagos & Ibadan.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ We bring our own machines\n✅ 1 Month Guarantee on Fumigation\n✅ Fast - Same day service available\n\n📞 +2348076446822\n\n*Our customers say:*\n\"They cleaned my 3-bedroom in 3 hours, very neat!\" - Mrs. Adebayo, Lekki\n\"No more cockroaches after fumigation!\" - Mr. Chinedu, Ikeja", parse_mode="Markdown", reply_markup=back_keyboard()); return
     if data == "book":
         await query.message.reply_text("📅 *BOOKING - Step 1 of 5*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard()); return
     if data in BOOK_MAP:
@@ -195,7 +195,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if step == "name":
         context.user_data["name"] = text
         context.user_data["booking_step"] = "location"
-        await update.message.reply_text("📅 *Booking - Step 3 of 5*\n\nWhat is your location / address?\nExample: Lekki Phase 1, Lagos"); return
+        await update.message.reply_text("📅 *Booking - Step 3 of 5*\n\nWhat is your location / address?\nExample: Bodija, Ibadan or Lekki Phase 1, Lagos"); return
     if step == "location":
         context.user_data["location"] = text
         context.user_data["booking_step"] = "date"
