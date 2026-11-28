@@ -109,7 +109,7 @@ def payment_keyboard():
     ])
 
 def payment_text():
-    return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* Tap to copy 👇\n`{ACCOUNT_NUMBER}`\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Tap the account number above to copy it\n3. Send receipt on WhatsApp: {PHONE_NUMBER}\n4. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received."
+    return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* Tap to copy 👇\n`{ACCOUNT_NUMBER}`\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Tap the account number above to copy it\n3. Send your receipt photo HERE in this chat AND on WhatsApp: {PHONE_NUMBER}\n4. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received."
 
 SERVICES = {
     "svc_house": "🏠 *HOUSE CLEANING - FIXED PRICE*\n\nWe clean your full house - rooms, parlour, kitchen, toilets, windows.\n\n*FIXED PRICE:*\n• Self Contained: ₦35,000\n• 2 Bedroom Flat: ₦55,000\n• 3 Bedroom Flat: ₦75,000\n• 4 Bedroom Flat: ₦95,000\n• Duplex / 5 Bedroom: ₦120,000\n\n⚠️ *Note:* Additional charges may apply if the place is very rough / dirty. We will tell you before we start.\n\nWe bring our own chemicals and machines. You just relax.",
@@ -206,13 +206,12 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
         context.user_data["date"] = text
         context.user_data["booking_step"] = "phone"
-        await update.message.reply_text("📅 *Booking - Step 5 of 5*\n\nWhat is your phone number?\nExample: 08076446822\n\nWe need it to call you to confirm your booking."); return
+        await update.message.reply_text("📅 *Booking - Step 5 of 5*\n\nWhat is your phone number?\n\nWe need it to call you to confirm your booking."); return
     if step == "phone":
-        # ✅ CHECK IF IT'S REALLY A PHONE NUMBER - must have at least 10 digits
         digits = re.sub(r"\D", "", text)
         if len(digits) < 10:
             await update.message.reply_text(
-                "⚠️ That doesn't look like a phone number.\n\nPlease type your phone number again.\nExample: 08076446822"
+                "⚠️ That doesn't look like a phone number.\n\nPlease type your phone number again."
             )
             return
         context.user_data["phone"] = text
@@ -223,7 +222,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         d = context.user_data.get("date","")
         ph = context.user_data.get("phone","")
         await update.message.reply_text(
-            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n\n" + payment_text() + "\n\nPlease send your receipt on WhatsApp after payment.",
+            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n\n" + payment_text() + "\n\n🧾 Please send your payment receipt photo HERE in this chat AND on WhatsApp after payment, so we can confirm you quickly.",
             parse_mode="Markdown",
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=f"https://wa.me/{WHATSAPP_NUMBER}?text=Hello%20H%26S,%20I%20just%20booked%20{s}%20in%20{loc}")],
@@ -251,6 +250,27 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("📅 *Booking - Step 1 of 5*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard()); return
     await update.message.reply_text(f"Hello! Welcome to *{COMPANY}* 🧹\n\nI can help you book cleaning or fumigation.\n\nTap below to see services or book:", parse_mode="Markdown", reply_markup=main_keyboard())
 
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        user = update.message.from_user
+        username = f"@{user.username}" if user.username else "No username"
+        name = context.user_data.get("name", "Customer")
+        service = context.user_data.get("service", "")
+        location = context.user_data.get("location", "")
+        date = context.user_data.get("date", "")
+        phone = context.user_data.get("phone", "")
+        await update.message.reply_text(
+            "✅ Receipt received! Thank you 🙏\n\nWe have sent it to H&S. We will confirm your booking shortly.\n\nPlease also send it on WhatsApp if you haven't: +2348076446822"
+        )
+        await context.bot.send_photo(
+            chat_id=OWNER_ID,
+            photo=update.message.photo[-1].file_id,
+            caption=f"🧾 *NEW PAYMENT RECEIPT!*\n\n*Name:* {name}\n*Service:* {service}\n*Location:* {location}\n*Date:* {date}\n*Phone:* {phone}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCheck and confirm this customer.",
+            parse_mode="Markdown"
+        )
+    except Exception as e:
+        print(f"Photo forward failed: {e}")
+
 def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
@@ -261,6 +281,7 @@ def main():
     app.add_handler(CommandHandler("about", about_cmd))
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    app.add_handler(MessageHandler(filters.PHOTO, handle_photo))
     print("H&S Bot is running...")
     app.run_polling(drop_pending_updates=True)
 
