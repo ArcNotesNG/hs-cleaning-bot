@@ -76,6 +76,7 @@ def services_keyboard():
         [InlineKeyboardButton("🪳 Fumigation - Cockroach / Rats", callback_data="svc_fumigation")],
         [InlineKeyboardButton("🛋️ Sofa / Carpet / Mattress", callback_data="svc_sofa")],
         [InlineKeyboardButton("🏗️ After Construction Cleaning", callback_data="svc_construction")],
+        [InlineKeyboardButton("🏠 Building Washing - Already Living", callback_data="svc_building_wash")],
         [InlineKeyboardButton("🚽 Deep Toilet / Kitchen Cleaning", callback_data="svc_deep")],
         [InlineKeyboardButton("💰 Payment Details", callback_data="payment")],
         [InlineKeyboardButton("📅 Book Now", callback_data="book")],
@@ -89,6 +90,7 @@ def book_keyboard():
         [InlineKeyboardButton("🪳 Fumigation", callback_data="book_fumigation")],
         [InlineKeyboardButton("🛋️ Sofa / Carpet Cleaning", callback_data="book_sofa")],
         [InlineKeyboardButton("🏗️ After Construction", callback_data="book_construction")],
+        [InlineKeyboardButton("🏠 Building Washing - Already Living", callback_data="book_building_wash")],
         [InlineKeyboardButton("🚽 Deep Toilet / Kitchen", callback_data="book_deep")],
         [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
     ])
@@ -114,9 +116,10 @@ def payment_text():
 SERVICES = {
     "svc_house": "🏠 *HOUSE CLEANING - FIXED PRICE*\n\nWe clean your full house - rooms, parlour, kitchen, toilets, windows.\n\n*FIXED PRICE:*\n• Self Contained: ₦35,000\n• 2 Bedroom Flat: ₦55,000\n• 3 Bedroom Flat: ₦75,000\n• 4 Bedroom Flat: ₦95,000\n• Duplex / 5 Bedroom: ₦120,000\n\n⚠️ *Note:* Additional charges may apply if the place is very rough / dirty. We will tell you before we start.\n\nWe bring our own chemicals and machines. You just relax.",
     "svc_office": "🏢 *OFFICE CLEANING*\n\nDaily / Weekly / Monthly cleaning for shops, schools, churches, companies.\n\n*Price:*\n• Small Office: ₦30,000 / visit\n• Medium Office: ₦50,000 / visit\n• Monthly Contract: From ₦120,000 / month\n\nWe clean desks, floors, toilets, windows, and take out trash.\n\n⚠️ Additional charges if office is very rough.",
-    "svc_fumigation": "🪳 *FUMIGATION - COCKROACH, RATS, MOSQUITOES, BEDBUGS*\n\nWe kill cockroaches, rats, mosquitoes, ants, bedbugs, termites.\n\n*Price:*\n• Self Contained: ₦15,000\n• 2 Bedroom: ₦30,000\n• 3 Bedroom: ₦40,000\n• 4 Bedroom: ₦55,000\n• Full House / Office: ₦70,000+\n\nSafe chemicals. No smell after 2 hours. 1 Month Guarantee - if they come back, we come back FREE.\n\n⚠️ Additional charges if infestation is very bad.",
+    "svc_fumigation": "🪳 *FUMIGATION - COCKROACH, RATS, MOSQUITOES, BEDBUGS*\n\nWe kill cockroaches, rats, mosquitoes, ants, bedbugs, termites.\n\n*Price:*\n• Self Contained: ₦15,000\n• 2 Bedroom: ₦30,000\n• 3 Bedroom: ₦40,000\n• 4 Bedroom: ₦55,000\n• Full House / Office: ₦70,000+\n\n*Chemical We Use - Sulvet:*\n• 2 Bedroom: 1 Keg = 5 Litres\n• 3 Bedroom: 1 Keg = 5 Litres can also do it, depending on size and how rough it is\n• 4 Bedroom Upward / Duplex: 2 Kegs = 10 Litres (5 Litres + 5 Litres)\n\nSafe chemicals. No smell after 2 hours. 1 Month Guarantee - if they come back, we come back FREE.\n\n⚠️ Additional charges if infestation is very bad.",
     "svc_sofa": "🛋️ *SOFA / CARPET / MATTRESS CLEANING*\n\nWe wash and dry your sofa, carpet, mattress, curtains.\n\n*Price:*\n• 3-Seater Sofa: ₦25,000\n• Full Sofa Set: ₦45,000\n• Carpet: ₦15,000 - ₦35,000\n• Mattress: ₦20,000\n\nYour sofa will look new again. Dries same day.\n\n⚠️ Additional charges if very dirty / stained.",
     "svc_construction": "🏗️ *AFTER CONSTRUCTION CLEANING*\n\nJust finished building? We remove cement, paint, dust and make it ready to move in.\n\n*Price:* From ₦70,000 depending on size.\n\nCall us for free inspection. Additional charges if very rough.",
+    "svc_building_wash": "🏠 *BUILDING WASHING - FOR HOUSES ALREADY LIVING IN*\n\nYou are already living in the house but it is dirty? We wash it for you!\n\nWe wash:\n• Walls - inside and outside\n• Toilets / Closet - we make it WHITE again ✨\n• Tiles, Bathroom, Kitchen\n• Floors, Windows\n\n*Price:* From ₦40,000 depending on size of house.\n\nYour house will look like new again, even though you are living inside.\n\n⚠️ Additional charges if very dirty.",
     "svc_deep": "🚽 *DEEP TOILET & KITCHEN CLEANING*\n\nWe remove stains, germs, bad smell from toilets, tiles, kitchen, sink.\n\n*Price:* From ₦20,000\n\nPerfect for move-in, party, or weekend cleaning.",
 }
 
@@ -126,6 +129,7 @@ BOOK_MAP = {
     "book_fumigation": "Fumigation",
     "book_sofa": "Sofa Cleaning",
     "book_construction": "After Construction",
+    "book_building_wash": "Building Washing",
     "book_deep": "Deep Cleaning",
 }
 
