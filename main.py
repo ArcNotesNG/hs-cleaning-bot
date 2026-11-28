@@ -17,7 +17,6 @@ BANK_NAME = "OPay / PalmPay"
 ACCOUNT_NUMBER = "8076446822"
 ACCOUNT_NAME = "Dare Samuel Olusegun"
 
-# ✅ FIX FOR RENDER FREE
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -32,29 +31,24 @@ def keep_alive():
 
 threading.Thread(target=keep_alive, daemon=True).start()
 
-# ✅ CHECK IF DATE IS SUNDAY
 def is_sunday(text):
     low = text.lower()
     if "sunday" in low or "sun " in low or low.strip() == "sun":
         return True
-    # Check if user typed a real date like 29/11/2026, 2026-11-29, 29-11-2026, 29 Nov 2026
     for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%d %B", "%d %b"):
         try:
-            # If year not given, assume current year
             dt = datetime.strptime(text.strip(), fmt)
             if dt.year == 1900:
                 dt = dt.replace(year=datetime.now().year)
-            if dt.weekday() == 6:  # 6 = Sunday
+            if dt.weekday() == 6:
                 return True
             return False
         except:
             continue
-    # Check "tomorrow" - if tomorrow is Sunday
     if "tomorrow" in low:
         from datetime import timedelta
         if (datetime.now() + timedelta(days=1)).weekday() == 6:
             return True
-    # Check "next sunday" etc already caught by "sunday"
     return False
 
 def sunday_keyboard():
@@ -146,7 +140,7 @@ async def services_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🧹 *Our Services & Prices*\n\nTap any service to see price 👇", parse_mode="Markdown", reply_markup=services_keyboard())
 
 async def book_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard())
+    await update.message.reply_text("📅 *BOOKING - Step 1 of 5*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard())
 
 async def call_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"📞 *Call Us Now*\n\nPhone: {PHONE_NUMBER}\nWhatsApp: {PHONE_NUMBER}\n\nMonday - Saturday, 7am - 7pm.", parse_mode="Markdown", reply_markup=back_keyboard())
@@ -173,11 +167,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if data == "about":
         await query.message.reply_text("⭐ *About H&S*\n\nWe are a professional cleaning company in Lagos.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ We bring our own machines\n✅ 1 Month Guarantee on Fumigation\n✅ Fast - Same day service available\n\n📞 +2348076446822\n\n*Our customers say:*\n\"They cleaned my 3-bedroom in 3 hours, very neat!\" - Mrs. Adebayo, Lekki\n\"No more cockroaches after fumigation!\" - Mr. Chinedu, Ikeja", parse_mode="Markdown", reply_markup=back_keyboard()); return
     if data == "book":
-        await query.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard()); return
+        await query.message.reply_text("📅 *BOOKING - Step 1 of 5*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard()); return
     if data in BOOK_MAP:
         context.user_data["service"] = BOOK_MAP[data]
         context.user_data["booking_step"] = "name"
-        await query.message.reply_text(f"✅ You selected: *{BOOK_MAP[data]}*\n\n📅 *Booking - Step 2 of 4*\n\nWhat is your full name?", parse_mode="Markdown"); return
+        await query.message.reply_text(f"✅ You selected: *{BOOK_MAP[data]}*\n\n📅 *Booking - Step 2 of 5*\n\nWhat is your full name?", parse_mode="Markdown"); return
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text.strip()
@@ -193,31 +187,43 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if step == "service":
         context.user_data["service"] = text
         context.user_data["booking_step"] = "name"
-        await update.message.reply_text("📅 *Booking - Step 2 of 4*\n\nWhat is your full name?"); return
+        await update.message.reply_text("📅 *Booking - Step 2 of 5*\n\nWhat is your full name?"); return
     if step == "name":
         context.user_data["name"] = text
         context.user_data["booking_step"] = "location"
-        await update.message.reply_text("📅 *Booking - Step 3 of 4*\n\nWhat is your location / address?\nExample: Lekki Phase 1, Lagos"); return
+        await update.message.reply_text("📅 *Booking - Step 3 of 5*\n\nWhat is your location / address?\nExample: Lekki Phase 1, Lagos"); return
     if step == "location":
         context.user_data["location"] = text
         context.user_data["booking_step"] = "date"
-        await update.message.reply_text("📅 *Booking - Step 4 of 4*\n\nWhen do you want us to come?\nExample: Tomorrow morning / Saturday 10am\n\nAlso type your phone number in same message.\n\n⚠️ We don't work on Sundays."); return
+        await update.message.reply_text("📅 *Booking - Step 4 of 5*\n\nWhen do you want us to come?\nExample: Saturday 10am\n\n⚠️ We don't work on Sundays."); return
     if step == "date":
-        # ✅ BLOCK SUNDAY BOOKINGS
         if is_sunday(text):
             await update.message.reply_text(
                 "❌ *Sorry, we don't work on Sundays.*\n\nWe are closed on Sundays for rest.\n\nPlease pick another day - Monday to Saturday.\n\nFor urgent / special arrangement, please call or WhatsApp us directly:",
                 parse_mode="Markdown",
                 reply_markup=sunday_keyboard()
             )
-            return  # Keep them on same step, so they can type another date
+            return
         context.user_data["date"] = text
+        context.user_data["booking_step"] = "phone"
+        await update.message.reply_text("📅 *Booking - Step 5 of 5*\n\nWhat is your phone number?\nExample: 08076446822\n\nWe need it to call you to confirm your booking."); return
+    if step == "phone":
+        # ✅ CHECK IF IT'S REALLY A PHONE NUMBER - must have at least 10 digits
+        digits = re.sub(r"\D", "", text)
+        if len(digits) < 10:
+            await update.message.reply_text(
+                "⚠️ That doesn't look like a phone number.\n\nPlease type your phone number again.\nExample: 08076446822"
+            )
+            return
+        context.user_data["phone"] = text
         context.user_data["booking_step"] = None
         s = context.user_data.get("service","")
         n = context.user_data.get("name","")
         loc = context.user_data.get("location","")
+        d = context.user_data.get("date","")
+        ph = context.user_data.get("phone","")
         await update.message.reply_text(
-            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {text}\n\n" + payment_text() + "\n\nPlease send your receipt on WhatsApp after payment.",
+            f"✅ *BOOKING RECEIVED!*\n\nThank you {n} 🙏\n\n*Service:* {s}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n\n" + payment_text() + "\n\nPlease send your receipt on WhatsApp after payment.",
             parse_mode="Markdown",
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=f"https://wa.me/{WHATSAPP_NUMBER}?text=Hello%20H%26S,%20I%20just%20booked%20{s}%20in%20{loc}")],
@@ -227,7 +233,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             user = update.message.from_user
             username = f"@{user.username}" if user.username else "No username"
-            await context.bot.send_message(chat_id=OWNER_ID, text=f"🔔 *NEW BOOKING!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date / Phone:* {text}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCall them now to confirm!", parse_mode="Markdown")
+            await context.bot.send_message(chat_id=OWNER_ID, text=f"🔔 *NEW BOOKING!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date:* {d}\n*Phone:* {ph}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCall them now to confirm!", parse_mode="Markdown")
         except Exception as e:
             print(f"Owner alert failed: {e}")
         return
@@ -242,7 +248,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if "price" in low or "how much" in low or "cost" in low:
         await update.message.reply_text("Here are our prices 👇", reply_markup=services_keyboard()); return
     if "book" in low:
-        await update.message.reply_text("📅 *Booking - Step 1 of 4*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard()); return
+        await update.message.reply_text("📅 *Booking - Step 1 of 5*\n\nWhat do you need? Just tap one 👇\n\n⚠️ Note: We don't work on Sundays.", parse_mode="Markdown", reply_markup=book_keyboard()); return
     await update.message.reply_text(f"Hello! Welcome to *{COMPANY}* 🧹\n\nI can help you book cleaning or fumigation.\n\nTap below to see services or book:", parse_mode="Markdown", reply_markup=main_keyboard())
 
 def main():
