@@ -4,8 +4,12 @@ from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQu
 
 TOKEN = os.environ.get("BOT_TOKEN")
 WHATSAPP_NUMBER = "2348076446822"
+WHATSAPP_LINK = "https://wa.me/2348076446822?text=Hello%20H%26S%20Cleaning,%20I%20want%20to%20book"
 PHONE_NUMBER = "+2348076446822"
 COMPANY = "H&S CLEANING AND FUMIGATION SERVICES LTD"
+
+# ✅ YOUR TELEGRAM ID - YOU WILL GET BOOKING ALERTS HERE
+OWNER_ID = 8970781718
 
 # ✅ YOUR REAL ACCOUNT DETAILS
 BANK_NAME = "OPay / PalmPay"
@@ -17,7 +21,7 @@ def main_keyboard():
         [InlineKeyboardButton("🧹 Our Services & Prices", callback_data="services")],
         [InlineKeyboardButton("📅 Book Cleaning / Fumigation", callback_data="book")],
         [InlineKeyboardButton("💰 Payment Details", callback_data="payment")],
-        [InlineKeyboardButton("💬 Chat on WhatsApp", url=f"https://wa.me/{WHATSAPP_NUMBER}?text=Hello%20H%26S%20Cleaning,%20I%20want%20to%20book")],
+        [InlineKeyboardButton("💬 Chat on WhatsApp", url=WHATSAPP_LINK)],
         [InlineKeyboardButton("📞 Call Us", callback_data="call")],
         [InlineKeyboardButton("⭐ Reviews / About Us", callback_data="about")],
     ])
@@ -35,6 +39,17 @@ def services_keyboard():
         [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
     ])
 
+def book_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🏠 House Cleaning", callback_data="book_house")],
+        [InlineKeyboardButton("🏢 Office Cleaning", callback_data="book_office")],
+        [InlineKeyboardButton("🪳 Fumigation", callback_data="book_fumigation")],
+        [InlineKeyboardButton("🛋️ Sofa / Carpet Cleaning", callback_data="book_sofa")],
+        [InlineKeyboardButton("🏗️ After Construction", callback_data="book_construction")],
+        [InlineKeyboardButton("🚽 Deep Toilet / Kitchen", callback_data="book_deep")],
+        [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+    ])
+
 def back_keyboard():
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("💰 Payment Details", callback_data="payment")],
@@ -42,8 +57,17 @@ def back_keyboard():
         [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
     ])
 
+def payment_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📋 Tap To Copy Account Number", callback_data="copy_account")],
+        [InlineKeyboardButton("📅 Book Now", callback_data="book")],
+        [InlineKeyboardButton("💬 Send Receipt on WhatsApp", url=WHATSAPP_LINK)],
+        [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
+    ])
+
 def payment_text():
-    return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* {ACCOUNT_NUMBER}\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Send receipt on WhatsApp: {PHONE_NUMBER}\n3. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received.\n\nTap Book Now after payment."
+    # ✅ Account number in `code` = TAP TO COPY in Telegram
+    return f"💰 *PAYMENT DETAILS - H&S CLEANING*\n\nTo confirm your booking, please pay upfront:\n\n*Bank:* {BANK_NAME}\n*Account Number:* Tap to copy 👇\n`{ACCOUNT_NUMBER}`\n*Account Name:* {ACCOUNT_NAME}\n\n*How it works:*\n1. Pay 50% upfront to book your date\n2. Tap the account number above to copy it\n3. Send receipt on WhatsApp: {PHONE_NUMBER}\n4. Pay balance after cleaning is done\n\n⚠️ Your date is NOT confirmed until upfront payment is received."
 
 SERVICES = {
     "svc_house": "🏠 *HOUSE CLEANING - FIXED PRICE*\n\nWe clean your full house - rooms, parlour, kitchen, toilets, windows.\n\n*FIXED PRICE:*\n• Self Contained: ₦35,000\n• 2 Bedroom Flat: ₦55,000\n• 3 Bedroom Flat: ₦75,000\n• 4 Bedroom Flat: ₦95,000\n• Duplex / 5 Bedroom: ₦120,000\n\n⚠️ *Note:* Additional charges may apply if the place is very rough / dirty. We will tell you before we start.\n\nWe bring our own chemicals and machines. You just relax.",
@@ -52,6 +76,15 @@ SERVICES = {
     "svc_sofa": "🛋️ *SOFA / CARPET / MATTRESS CLEANING*\n\nWe wash and dry your sofa, carpet, mattress, curtains.\n\n*Price:*\n• 3-Seater Sofa: ₦25,000\n• Full Sofa Set: ₦45,000\n• Carpet: ₦15,000 - ₦35,000\n• Mattress: ₦20,000\n\nYour sofa will look new again. Dries same day.\n\n⚠️ Additional charges if very dirty / stained.",
     "svc_construction": "🏗️ *AFTER CONSTRUCTION CLEANING*\n\nJust finished building? We remove cement, paint, dust and make it ready to move in.\n\n*Price:* From ₦70,000 depending on size.\n\nCall us for free inspection. Additional charges if very rough.",
     "svc_deep": "🚽 *DEEP TOILET & KITCHEN CLEANING*\n\nWe remove stains, germs, bad smell from toilets, tiles, kitchen, sink.\n\n*Price:* From ₦20,000\n\nPerfect for move-in, party, or weekend cleaning.",
+}
+
+BOOK_MAP = {
+    "book_house": "House Cleaning",
+    "book_office": "Office Cleaning",
+    "book_fumigation": "Fumigation",
+    "book_sofa": "Sofa Cleaning",
+    "book_construction": "After Construction",
+    "book_deep": "Deep Cleaning",
 }
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -65,8 +98,7 @@ async def services_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🧹 *Our Services & Prices*\n\nTap any service to see price 👇", parse_mode="Markdown", reply_markup=services_keyboard())
 
 async def book_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    context.user_data["booking_step"] = "service"
-    await update.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need? Type: House Cleaning, Fumigation, Sofa Cleaning, etc.", parse_mode="Markdown")
+    await update.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need? Just tap one 👇", parse_mode="Markdown", reply_markup=book_keyboard())
 
 async def call_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"📞 *Call Us Now*\n\nPhone: {PHONE_NUMBER}\nWhatsApp: {PHONE_NUMBER}\n\nMonday - Saturday, 7am - 7pm.", parse_mode="Markdown", reply_markup=back_keyboard())
@@ -83,7 +115,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if data == "services":
         await query.message.reply_text("🧹 *Our Services & Prices*\n\nTap any service to see price 👇", parse_mode="Markdown", reply_markup=services_keyboard()); return
     if data == "payment":
-        await query.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=back_keyboard()); return
+        await query.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=payment_keyboard()); return
+    if data == "copy_account":
+        # ✅ Sends ONLY the number in copy box - easiest to copy
+        await query.message.reply_text(f"Tap the number below to copy it:\n`{ACCOUNT_NUMBER}`\n\nBank: {BANK_NAME}\nName: {ACCOUNT_NAME}", parse_mode="Markdown", reply_markup=payment_keyboard()); return
     if data in SERVICES:
         await query.message.reply_text(SERVICES[data], parse_mode="Markdown", reply_markup=back_keyboard()); return
     if data == "call":
@@ -91,8 +126,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if data == "about":
         await query.message.reply_text("⭐ *About H&S*\n\nWe are a professional cleaning company in Lagos.\n\n✅ Trained staff\n✅ Safe chemicals\n✅ We bring our own machines\n✅ 1 Month Guarantee on Fumigation\n✅ Fast - Same day service available\n\n📞 +2348076446822\n\n*Our customers say:*\n\"They cleaned my 3-bedroom in 3 hours, very neat!\" - Mrs. Adebayo, Lekki\n\"No more cockroaches after fumigation!\" - Mr. Chinedu, Ikeja", parse_mode="Markdown", reply_markup=back_keyboard()); return
     if data == "book":
-        context.user_data["booking_step"] = "service"
-        await query.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need?\n\nType one:\n`House Cleaning`\n`Office Cleaning`\n`Fumigation`\n`Sofa Cleaning`\n`After Construction`\n`Deep Cleaning`", parse_mode="Markdown"); return
+        await query.message.reply_text("📅 *BOOKING - Step 1 of 4*\n\nWhat do you need? Just tap one 👇", parse_mode="Markdown", reply_markup=book_keyboard()); return
+    if data in BOOK_MAP:
+        context.user_data["service"] = BOOK_MAP[data]
+        context.user_data["booking_step"] = "name"
+        await query.message.reply_text(f"✅ You selected: *{BOOK_MAP[data]}*\n\n📅 *Booking - Step 2 of 4*\n\nWhat is your full name?", parse_mode="Markdown"); return
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text.strip()
@@ -104,7 +142,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if low in ["services","price","prices","price list"]:
         await update.message.reply_text("🧹 *Our Services & Prices* 👇", reply_markup=services_keyboard()); return
     if "payment" in low or "account" in low or "pay" in low or "upfront" in low:
-        await update.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=back_keyboard()); return
+        await update.message.reply_text(payment_text(), parse_mode="Markdown", reply_markup=payment_keyboard()); return
     if step == "service":
         context.user_data["service"] = text
         context.user_data["booking_step"] = "name"
@@ -131,6 +169,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [InlineKeyboardButton("⬅️ Main Menu", callback_data="menu")],
             ])
         )
+        # ✅ SEND ALERT TO YOU - OWNER
+        try:
+            user = update.message.from_user
+            username = f"@{user.username}" if user.username else "No username"
+            await context.bot.send_message(chat_id=OWNER_ID, text=f"🔔 *NEW BOOKING!*\n\n*Service:* {s}\n*Name:* {n}\n*Location:* {loc}\n*Date / Phone:* {text}\n*Telegram:* {username}\n*User ID:* {user.id}\n\nCall them now to confirm!", parse_mode="Markdown")
+        except Exception as e:
+            print(f"Owner alert failed: {e}")
         return
     if "fumigat" in low or "cockroach" in low or "rat" in low or "bedbug" in low:
         await update.message.reply_text(SERVICES["svc_fumigation"], parse_mode="Markdown", reply_markup=back_keyboard()); return
@@ -143,8 +188,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if "price" in low or "how much" in low or "cost" in low:
         await update.message.reply_text("Here are our prices 👇", reply_markup=services_keyboard()); return
     if "book" in low:
-        context.user_data["booking_step"] = "service"
-        await update.message.reply_text("📅 *Booking - Step 1 of 4*\n\nWhat do you need? Type: House Cleaning, Fumigation, Sofa Cleaning, etc.", parse_mode="Markdown"); return
+        await update.message.reply_text("📅 *Booking - Step 1 of 4*\n\nWhat do you need? Just tap one 👇", parse_mode="Markdown", reply_markup=book_keyboard()); return
     await update.message.reply_text(f"Hello! Welcome to *{COMPANY}* 🧹\n\nI can help you book cleaning or fumigation.\n\nTap below to see services or book:", parse_mode="Markdown", reply_markup=main_keyboard())
 
 def main():
