@@ -217,7 +217,17 @@ async def call_cmd(update, context):
 
 async def about_cmd(update, context):
     await update.message.reply_text(
-        "About H&S\nTrained staff, Safe chemicals, 1 Month Guarantee",
+        "About H&S CLEANING AND FUMIGATION SERVICES LTD\n\n"
+        "We make your home clean and fresh.\n"
+        "We clean houses, offices, sofas, carpets, toilets, kitchens and full buildings in Lagos & Ibadan.\n\n"
+        "Why choose us?\n"
+        "Trained & trusted staff\n"
+        "Safe chemicals - We use Sulvet\n"
+        "We come to you\n"
+        "1 Month Guarantee on Fumigation\n"
+        "Upfront payment to confirm your date\n\n"
+        "Phone: +2348076446822\n"
+        "We dont work on Sundays.",
         reply_markup=kb_back())
 
 async def button_handler(update, context):
@@ -285,7 +295,7 @@ async def button_handler(update, context):
         await q.message.reply_text("Call Us: " + PHONE, reply_markup=kb_back())
         return
     if data == "about":
-        await q.message.reply_text("About H&S - Trained staff, Safe chemicals", reply_markup=kb_back())
+        await q.message.reply_text("About H&S CLEANING AND FUMIGATION SERVICES LTD\n\nWe make your home clean and fresh.\nWe clean houses, offices, sofas, carpets, toilets, kitchens and full buildings in Lagos & Ibadan.\n\nWhy choose us?\nTrained & trusted staff\nSafe chemicals - We use Sulvet\nWe come to you\n1 Month Guarantee on Fumigation\nUpfront payment to confirm your date\n\nPhone: +2348076446822\nWe dont work on Sundays.", reply_markup=kb_back())
         return
     if data == "book":
         await q.message.reply_text("BOOKING - Step 1", reply_markup=kb_book())
