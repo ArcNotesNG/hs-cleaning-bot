@@ -59,62 +59,62 @@ def is_sunday(text):
 
 def kb_main():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Services & Prices", callback_data="services")],
-        [InlineKeyboardButton("Book Cleaning", callback_data="book")],
-        [InlineKeyboardButton("Payment Details", callback_data="payment")],
-        [InlineKeyboardButton("Chat on WhatsApp", url=WA_LINK)],
-        [InlineKeyboardButton("Call Us", callback_data="call")],
-        [InlineKeyboardButton("About Us", callback_data="about")],
+        [InlineKeyboardButton("👉 Services & Prices", callback_data="services")],
+        [InlineKeyboardButton("👉 Book Cleaning", callback_data="book")],
+        [InlineKeyboardButton("👉 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("👉 Chat on WhatsApp", url=WA_LINK)],
+        [InlineKeyboardButton("👉 Call Us", callback_data="call")],
+        [InlineKeyboardButton("👉 About Us", callback_data="about")],
     ])
 
 def kb_services():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("House Cleaning", callback_data="svc_house")],
-        [InlineKeyboardButton("Office Cleaning", callback_data="svc_office")],
-        [InlineKeyboardButton("Fumigation", callback_data="svc_fumigation")],
-        [InlineKeyboardButton("Sofa / Carpet", callback_data="svc_sofa")],
-        [InlineKeyboardButton("After Construction", callback_data="svc_construction")],
-        [InlineKeyboardButton("Building Washing", callback_data="svc_building_wash")],
-        [InlineKeyboardButton("Deep Toilet / Kitchen", callback_data="svc_deep")],
-        [InlineKeyboardButton("Payment Details", callback_data="payment")],
-        [InlineKeyboardButton("Book Now", callback_data="book")],
-        [InlineKeyboardButton("Main Menu", callback_data="menu")],
+        [InlineKeyboardButton("👉 House Cleaning", callback_data="svc_house")],
+        [InlineKeyboardButton("👉 Office Cleaning", callback_data="svc_office")],
+        [InlineKeyboardButton("👉 Fumigation", callback_data="svc_fumigation")],
+        [InlineKeyboardButton("👉 Sofa / Carpet", callback_data="svc_sofa")],
+        [InlineKeyboardButton("👉 After Construction", callback_data="svc_construction")],
+        [InlineKeyboardButton("👉 Building Washing", callback_data="svc_building_wash")],
+        [InlineKeyboardButton("👉 Deep Toilet / Kitchen", callback_data="svc_deep")],
+        [InlineKeyboardButton("👉 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("👉 Book Now", callback_data="book")],
+        [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
     ])
 
 def kb_book():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("House Cleaning", callback_data="book_house")],
-        [InlineKeyboardButton("Office Cleaning", callback_data="book_office")],
-        [InlineKeyboardButton("Fumigation", callback_data="book_fumigation")],
-        [InlineKeyboardButton("Sofa / Carpet", callback_data="book_sofa")],
-        [InlineKeyboardButton("After Construction", callback_data="book_construction")],
-        [InlineKeyboardButton("Building Washing", callback_data="book_building_wash")],
-        [InlineKeyboardButton("Deep Toilet / Kitchen", callback_data="book_deep")],
-        [InlineKeyboardButton("Main Menu", callback_data="menu")],
+        [InlineKeyboardButton("👉 House Cleaning", callback_data="book_house")],
+        [InlineKeyboardButton("👉 Office Cleaning", callback_data="book_office")],
+        [InlineKeyboardButton("👉 Fumigation", callback_data="book_fumigation")],
+        [InlineKeyboardButton("👉 Sofa / Carpet", callback_data="book_sofa")],
+        [InlineKeyboardButton("👉 After Construction", callback_data="book_construction")],
+        [InlineKeyboardButton("👉 Building Washing", callback_data="book_building_wash")],
+        [InlineKeyboardButton("👉 Deep Toilet / Kitchen", callback_data="book_deep")],
+        [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
     ])
 
 def kb_back():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Payment Details", callback_data="payment")],
-        [InlineKeyboardButton("Book Now", callback_data="book")],
-        [InlineKeyboardButton("Main Menu", callback_data="menu")],
+        [InlineKeyboardButton("👉 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("👉 Book Now", callback_data="book")],
+        [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
     ])
 
 def kb_pay():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Copy Account Number", callback_data="copy_account")],
-        [InlineKeyboardButton("I Have Sent My Receipt", callback_data="receipt_sent")],
-        [InlineKeyboardButton("Book Now", callback_data="book")],
-        [InlineKeyboardButton("Send Receipt on WhatsApp", url=WA_LINK)],
-        [InlineKeyboardButton("Main Menu", callback_data="menu")],
+        [InlineKeyboardButton("👉 Copy Account Number", callback_data="copy_account")],
+        [InlineKeyboardButton("👉 I Have Sent My Receipt", callback_data="receipt_sent")],
+        [InlineKeyboardButton("👉 Book Now", callback_data="book")],
+        [InlineKeyboardButton("👉 Send Receipt on WhatsApp", url=WA_LINK)],
+        [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
     ])
 
 def kb_sunday():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Call Us", callback_data="call")],
-        [InlineKeyboardButton("Chat on WhatsApp", url=WA_LINK)],
-        [InlineKeyboardButton("Pick Another Day", callback_data="book")],
-        [InlineKeyboardButton("Main Menu", callback_data="menu")],
+        [InlineKeyboardButton("👉 Call Us", callback_data="call")],
+        [InlineKeyboardButton("👉 Chat on WhatsApp", url=WA_LINK)],
+        [InlineKeyboardButton("👉 Pick Another Day", callback_data="book")],
+        [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
     ])
 
 def pay_text():
@@ -273,8 +273,8 @@ async def button_handler(update, context):
         msg += "Service: " + s + "\nName: " + n + "\nLocation: " + loc + "\n"
         msg += "Date: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("Payment Received", callback_data="confirm_" + str(u.id))],
-            [InlineKeyboardButton("Receipt Not Clear", callback_data="reject_" + str(u.id))],
+            [InlineKeyboardButton("👉 Payment Received", callback_data="confirm_" + str(u.id))],
+            [InlineKeyboardButton("👉 Receipt Not Clear", callback_data="reject_" + str(u.id))],
         ])
         await context.bot.send_message(chat_id=OWNER_ID, text=msg, reply_markup=kb)
         return
@@ -320,8 +320,8 @@ async def handle_message(update, context):
         msg += "Service: " + s + "\nName: " + n + "\nLocation: " + loc + "\n"
         msg += "Date: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("Payment Received", callback_data="confirm_" + str(u.id))],
-            [InlineKeyboardButton("Receipt Not Clear", callback_data="reject_" + str(u.id))],
+            [InlineKeyboardButton("👉 Payment Received", callback_data="confirm_" + str(u.id))],
+            [InlineKeyboardButton("👉 Receipt Not Clear", callback_data="reject_" + str(u.id))],
         ])
         await context.bot.send_message(chat_id=OWNER_ID, text=msg, reply_markup=kb)
         return
@@ -359,9 +359,9 @@ async def handle_message(update, context):
         msg += "Service: " + s + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\n\n"
         msg += pay_text()
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("I Have Sent My Receipt", callback_data="receipt_sent")],
-            [InlineKeyboardButton("Send Receipt on WhatsApp", url=wa_link("Hello HS Cleaning, I just booked " + s + " in " + loc))],
-            [InlineKeyboardButton("Main Menu", callback_data="menu")],
+            [InlineKeyboardButton("👉 I Have Sent My Receipt", callback_data="receipt_sent")],
+            [InlineKeyboardButton("👉 Send Receipt on WhatsApp", url=wa_link("Hello HS Cleaning, I just booked " + s + " in " + loc))],
+            [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
         ])
         await update.message.reply_text(msg, reply_markup=kb)
         u = update.message.from_user
@@ -383,8 +383,8 @@ async def handle_photo(update, context):
         await update.message.reply_text("Receipt received! Thank you. We will confirm shortly.")
         cap = "NEW PAYMENT RECEIPT!\nName: " + name + "\nService: " + service + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("Payment Received", callback_data="confirm_" + str(u.id))],
-            [InlineKeyboardButton("Receipt Not Clear", callback_data="reject_" + str(u.id))],
+            [InlineKeyboardButton("👉 Payment Received", callback_data="confirm_" + str(u.id))],
+            [InlineKeyboardButton("👉 Receipt Not Clear", callback_data="reject_" + str(u.id))],
         ])
         await context.bot.send_photo(chat_id=OWNER_ID, photo=update.message.photo[-1].file_id, caption=cap, reply_markup=kb)
     except Exception as e:
