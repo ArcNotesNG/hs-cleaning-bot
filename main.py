@@ -128,3 +128,280 @@ def pay_text():
     t += "3. Pay balance after cleaning\n\n"
     t += "Date NOT confirmed until upfront is received."
     return t
+
+SERVICES = {}
+SERVICES["svc_house"] = (
+    "HOUSE CLEANING - FIXED PRICE\n\n"
+    "Self Contained: N35,000\n"
+    "2 Bedroom: N55,000\n"
+    "3 Bedroom: N75,000\n"
+    "4 Bedroom: N95,000\n"
+    "Duplex / 5 Bedroom: N120,000\n\n"
+    "Chemical: We use Sulvet for cleaning.\n"
+    "Normally 1 keg is enough.\n"
+    "If 2 kegs is needed, extra cost.\n\n"
+    "Extra charges if place is very rough."
+)
+SERVICES["svc_office"] = (
+    "OFFICE CLEANING\n\n"
+    "Small Office: N30,000 / visit\n"
+    "Medium Office: N50,000 / visit\n"
+    "Monthly: From N120,000 / month\n\n"
+    "If 2 kegs is needed, extra cost."
+)
+SERVICES["svc_fumigation"] = (
+    "FUMIGATION - Cockroach, Rats, Mosquitoes\n\n"
+    "Self Contained: N15,000\n"
+    "2 Bedroom: N30,000\n"
+    "3 Bedroom: N40,000\n"
+    "4 Bedroom: N55,000\n"
+    "Full House: N70,000+\n\n"
+    "Safe chemicals. 1 Month Guarantee."
+)
+SERVICES["svc_sofa"] = (
+    "SOFA / CARPET / MATTRESS\n\n"
+    "3-Seater Sofa: N25,000\n"
+    "Full Sofa Set: N45,000\n"
+    "Carpet: N15,000 - N35,000\n"
+    "Mattress: N20,000"
+)
+SERVICES["svc_construction"] = (
+    "AFTER CONSTRUCTION CLEANING\n\n"
+    "Price: From N70,000\n\n"
+    "If 2 kegs is needed, extra cost."
+)
+SERVICES["svc_building_wash"] = (
+    "BUILDING WASHING - Already Living\n\n"
+    "We wash walls, toilets, tiles, floors.\n"
+    "Toilets become WHITE again.\n\n"
+    "Price: From N40,000\n\n"
+    "If 2 kegs is needed, extra cost."
+)
+SERVICES["svc_deep"] = (
+    "DEEP TOILET & KITCHEN CLEANING\n\n"
+    "Price: From N20,000\n\n"
+    "If 2 kegs is needed, extra cost."
+)
+
+BOOK_MAP = {
+    "book_house": "House Cleaning",
+    "book_office": "Office Cleaning",
+    "book_fumigation": "Fumigation",
+    "book_sofa": "Sofa Cleaning",
+    "book_construction": "After Construction",
+    "book_building_wash": "Building Washing",
+    "book_deep": "Deep Cleaning",
+}
+
+async def start(update, context):
+    context.user_data.clear()
+    msg = "Welcome to " + COMPANY + "\n\n"
+    msg += "We make your home clean and fresh.\n"
+    msg += "Lagos & Ibadan - We come to you!\n"
+    msg += "Phone: " + PHONE + "\n\n"
+    msg += "What do you need today?"
+    await update.message.reply_text(msg, reply_markup=kb_main())
+
+async def services_cmd(update, context):
+    await update.message.reply_text(
+        "Our Services & Prices", reply_markup=kb_services())
+
+async def book_cmd(update, context):
+    await update.message.reply_text(
+        "BOOKING - Step 1 of 5\nWhat do you need?",
+        reply_markup=kb_book())
+
+async def call_cmd(update, context):
+    await update.message.reply_text(
+        "Call Us: " + PHONE, reply_markup=kb_back())
+
+async def about_cmd(update, context):
+    await update.message.reply_text(
+        "About H&S\nTrained staff, Safe chemicals, 1 Month Guarantee",
+        reply_markup=kb_back())
+
+async def button_handler(update, context):
+    q = update.callback_query
+    await q.answer()
+    data = q.data
+    if data.startswith("confirm_"):
+        if q.from_user.id != OWNER_ID:
+            await q.message.reply_text("Only owner can confirm.")
+            return
+        cid = int(data.split("_")[1])
+        try:
+            await context.bot.send_message(
+                chat_id=cid,
+                text="PAYMENT RECEIVED! Booking CONFIRMED. We will call you.")
+            await q.message.reply_text("Done! Customer told: Payment Received.")
+        except Exception as e:
+            await q.message.reply_text("Could not send to customer: " + str(e))
+        return
+    if data.startswith("reject_"):
+        if q.from_user.id != OWNER_ID:
+            await q.message.reply_text("Only owner can do this.")
+            return
+        cid = int(data.split("_")[1])
+        await context.bot.send_message(
+            chat_id=cid,
+            text="Payment NOT confirmed. Send clearer receipt photo.")
+        await q.message.reply_text("Done! Customer told to resend.")
+        return
+    if data == "menu":
+        await q.message.reply_text("Main Menu", reply_markup=kb_main())
+        return
+    if data == "services":
+        await q.message.reply_text("Services", reply_markup=kb_services())
+        return
+    if data == "payment":
+        await q.message.reply_text(pay_text(), reply_markup=kb_pay())
+        return
+    if data == "copy_account":
+        msg = "Account: " + ACC_NUM + "\nBank: " + BANK + "\nName: " + ACC_NAME
+        await q.message.reply_text(msg, reply_markup=kb_pay())
+        return
+    if data == "receipt_sent":
+        await q.message.reply_text("Thank you! Receipt noted. We will confirm shortly.")
+        u = q.from_user
+        uname = "@" + u.username if u.username else "No username"
+        s = context.user_data.get("service", "")
+        n = context.user_data.get("name", "")
+        loc = context.user_data.get("location", "")
+        d = context.user_data.get("date", "")
+        ph = context.user_data.get("phone", "")
+        msg = "CUSTOMER SAYS: I HAVE SENT RECEIPT!\n"
+        msg += "Service: " + s + "\nName: " + n + "\nLocation: " + loc + "\n"
+        msg += "Date: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("Payment Received", callback_data="confirm_" + str(u.id))],
+            [InlineKeyboardButton("Receipt Not Clear", callback_data="reject_" + str(u.id))],
+        ])
+        await context.bot.send_message(chat_id=OWNER_ID, text=msg, reply_markup=kb)
+        return
+    if data in SERVICES:
+        await q.message.reply_text(SERVICES[data], reply_markup=kb_back())
+        return
+    if data == "call":
+        await q.message.reply_text("Call Us: " + PHONE, reply_markup=kb_back())
+        return
+    if data == "about":
+        await q.message.reply_text("About H&S - Trained staff, Safe chemicals", reply_markup=kb_back())
+        return
+    if data == "book":
+        await q.message.reply_text("BOOKING - Step 1", reply_markup=kb_book())
+        return
+    if data in BOOK_MAP:
+        context.user_data["service"] = BOOK_MAP[data]
+        context.user_data["booking_step"] = "name"
+        await q.message.reply_text("You selected: " + BOOK_MAP[data] + "\nWhat is your full name?")
+        return
+
+async def handle_message(update, context):
+    text = update.message.text.strip()
+    low = text.lower()
+    step = context.user_data.get("booking_step")
+    if low in ["hi", "hello", "hey", "menu", "start"]:
+        context.user_data.clear()
+        await update.message.reply_text("Welcome back to H&S", reply_markup=kb_main())
+        return
+    if "payment" in low or "account" in low or "pay" in low:
+        await update.message.reply_text(pay_text(), reply_markup=kb_pay())
+        return
+    if low in ["i have sent it", "i sent it", "sent", "i have paid", "i paid"]:
+        await update.message.reply_text("Thank you! Receipt noted. We will confirm shortly.")
+        u = update.message.from_user
+        uname = "@" + u.username if u.username else "No username"
+        s = context.user_data.get("service", "")
+        n = context.user_data.get("name", "")
+        loc = context.user_data.get("location", "")
+        d = context.user_data.get("date", "")
+        ph = context.user_data.get("phone", "")
+        msg = "CUSTOMER SAYS: I HAVE SENT RECEIPT!\n"
+        msg += "Service: " + s + "\nName: " + n + "\nLocation: " + loc + "\n"
+        msg += "Date: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("Payment Received", callback_data="confirm_" + str(u.id))],
+            [InlineKeyboardButton("Receipt Not Clear", callback_data="reject_" + str(u.id))],
+        ])
+        await context.bot.send_message(chat_id=OWNER_ID, text=msg, reply_markup=kb)
+        return
+    if step == "name":
+        context.user_data["name"] = text
+        context.user_data["booking_step"] = "location"
+        await update.message.reply_text("Step 3 - What is your location / address?")
+        return
+    if step == "location":
+        context.user_data["location"] = text
+        context.user_data["booking_step"] = "date"
+        await update.message.reply_text("Step 4 - When do you want us to come? We dont work Sundays.")
+        return
+    if step == "date":
+        if is_sunday(text):
+            await update.message.reply_text("Sorry, we dont work Sundays.", reply_markup=kb_sunday())
+            return
+        context.user_data["date"] = text
+        context.user_data["booking_step"] = "phone"
+        await update.message.reply_text("Step 5 - What is your phone number?")
+        return
+    if step == "phone":
+        digits = re.sub(r"\D", "", text)
+        if len(digits) < 10:
+            await update.message.reply_text("That number looks wrong. Type again.")
+            return
+        context.user_data["phone"] = text
+        context.user_data["booking_step"] = None
+        s = context.user_data.get("service", "")
+        n = context.user_data.get("name", "")
+        loc = context.user_data.get("location", "")
+        d = context.user_data.get("date", "")
+        ph = context.user_data.get("phone", "")
+        msg = "BOOKING RECEIVED! Thank you " + n + "\n"
+        msg += "Service: " + s + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\n\n"
+        msg += pay_text()
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("I Have Sent My Receipt", callback_data="receipt_sent")],
+            [InlineKeyboardButton("Send Receipt on WhatsApp", url=wa_link("Hello HS Cleaning, I just booked " + s + " in " + loc))],
+            [InlineKeyboardButton("Main Menu", callback_data="menu")],
+        ])
+        await update.message.reply_text(msg, reply_markup=kb)
+        u = update.message.from_user
+        uname = "@" + u.username if u.username else "No username"
+        omsg = "NEW BOOKING!\nService: " + s + "\nName: " + n + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
+        await context.bot.send_message(chat_id=OWNER_ID, text=omsg)
+        return
+    await update.message.reply_text("Hello! Welcome to H&S", reply_markup=kb_main())
+
+async def handle_photo(update, context):
+    try:
+        u = update.message.from_user
+        uname = "@" + u.username if u.username else "No username"
+        name = context.user_data.get("name", "Customer")
+        service = context.user_data.get("service", "")
+        loc = context.user_data.get("location", "")
+        d = context.user_data.get("date", "")
+        ph = context.user_data.get("phone", "")
+        await update.message.reply_text("Receipt received! Thank you. We will confirm shortly.")
+        cap = "NEW PAYMENT RECEIPT!\nName: " + name + "\nService: " + service + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("Payment Received", callback_data="confirm_" + str(u.id))],
+            [InlineKeyboardButton("Receipt Not Clear", callback_data="reject_" + str(u.id))],
+        ])
+        await context.bot.send_photo(chat_id=OWNER_ID, photo=update.message.photo[-1].file_id, caption=cap, reply_markup=kb)
+    except Exception as e:
+        print("Photo error: " + str(e))
+
+def main():
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("services", services_cmd))
+    app.add_handler(CommandHandler("book", book_cmd))
+    app.add_handler(CommandHandler("call", call_cmd))
+    app.add_handler(CommandHandler("about", about_cmd))
+    app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    app.add_handler(MessageHandler(filters.PHOTO, handle_photo))
+    print("HS Bot is running...")
+    app.run_polling(drop_pending_updates=True)
+
+if __name__ == "__main__":
+    main()
