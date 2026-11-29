@@ -193,6 +193,74 @@ BOOK_MAP = {
     "book_deep": "Deep Cleaning",
 }
 
+SVC_TO_BOOK = {
+    "svc_house": "book_house",
+    "svc_office": "book_office",
+    "svc_fumigation": "book_fumigation",
+    "svc_sofa": "book_sofa",
+    "svc_construction": "book_construction",
+    "svc_building_wash": "book_building_wash",
+    "svc_deep": "book_deep",
+}
+
+SUB_OPTIONS = {
+    "book_house": [
+        ("Self Contained - N35,000", "sub_house_self"),
+        ("2 Bedroom - N55,000", "sub_house_2bed"),
+        ("3 Bedroom - N75,000", "sub_house_3bed"),
+        ("4 Bedroom - N95,000", "sub_house_4bed"),
+        ("Duplex / 5 Bedroom - N120,000", "sub_house_duplex"),
+    ],
+    "book_office": [
+        ("Small Office - N30,000 / visit", "sub_office_small"),
+        ("Medium Office - N50,000 / visit", "sub_office_medium"),
+        ("Monthly - From N120,000 / month", "sub_office_monthly"),
+    ],
+    "book_fumigation": [
+        ("Self Contained - N15,000", "sub_fum_self"),
+        ("2 Bedroom - N30,000", "sub_fum_2bed"),
+        ("3 Bedroom - N40,000", "sub_fum_3bed"),
+        ("4 Bedroom - N55,000", "sub_fum_4bed"),
+        ("Full House - N70,000+", "sub_fum_full"),
+    ],
+    "book_sofa": [
+        ("3-Seater Sofa - N25,000", "sub_sofa_3seater"),
+        ("Full Sofa Set - N45,000", "sub_sofa_full"),
+        ("Carpet - N15,000 - N35,000", "sub_sofa_carpet"),
+        ("Mattress - N20,000", "sub_sofa_mattress"),
+    ],
+    "book_construction": [
+        ("After Construction - From N70,000", "sub_cons_std"),
+    ],
+    "book_building_wash": [
+        ("Building Washing - From N40,000", "sub_build_std"),
+    ],
+    "book_deep": [
+        ("Deep Toilet & Kitchen - From N20,000", "sub_deep_std"),
+    ],
+}
+
+SUB_LABEL = {}
+for _k, _lst in SUB_OPTIONS.items():
+    for _label, _cb in _lst:
+        SUB_LABEL[_cb] = _label
+
+def kb_sub(book_key):
+    rows = []
+    for label, cb in SUB_OPTIONS.get(book_key, []):
+        rows.append([InlineKeyboardButton("👉 " + label, callback_data=cb)])
+    rows.append([InlineKeyboardButton("👉 Main Menu", callback_data="menu")])
+    return InlineKeyboardMarkup(rows)
+
+def kb_service_book(svc_key):
+    book_key = SVC_TO_BOOK.get(svc_key, "book")
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("👉 Book This Service", callback_data=book_key)],
+        [InlineKeyboardButton("👉 Payment Details", callback_data="payment")],
+        [InlineKeyboardButton("👉 Services & Prices", callback_data="services")],
+        [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
+    ])
+
 async def start(update, context):
     context.user_data.clear()
     msg = "Welcome to " + COMPANY + "\n\n"
@@ -203,17 +271,13 @@ async def start(update, context):
     await update.message.reply_text(msg, reply_markup=kb_main())
 
 async def services_cmd(update, context):
-    await update.message.reply_text(
-        "Our Services & Prices", reply_markup=kb_services())
+    await update.message.reply_text("Our Services & Prices", reply_markup=kb_services())
 
 async def book_cmd(update, context):
-    await update.message.reply_text(
-        "BOOKING - Step 1 of 5\nWhat do you need?",
-        reply_markup=kb_book())
+    await update.message.reply_text("BOOKING - Step 1 of 5\nWhat do you need?", reply_markup=kb_book())
 
 async def call_cmd(update, context):
-    await update.message.reply_text(
-        "Call Us: " + PHONE, reply_markup=kb_back())
+    await update.message.reply_text("Call Us: " + PHONE, reply_markup=kb_back())
 
 async def about_cmd(update, context):
     await update.message.reply_text(
@@ -240,9 +304,7 @@ async def button_handler(update, context):
             return
         cid = int(data.split("_")[1])
         try:
-            await context.bot.send_message(
-                chat_id=cid,
-                text="PAYMENT RECEIVED! Booking CONFIRMED. We will call you.")
+            await context.bot.send_message(chat_id=cid, text="PAYMENT RECEIVED! Booking CONFIRMED. We will call you.")
             await q.message.reply_text("Done! Customer told: Payment Received.")
         except Exception as e:
             await q.message.reply_text("Could not send to customer: " + str(e))
@@ -252,9 +314,7 @@ async def button_handler(update, context):
             await q.message.reply_text("Only owner can do this.")
             return
         cid = int(data.split("_")[1])
-        await context.bot.send_message(
-            chat_id=cid,
-            text="Payment NOT confirmed. Send clearer receipt photo.")
+        await context.bot.send_message(chat_id=cid, text="Payment NOT confirmed. Send clearer receipt photo.")
         await q.message.reply_text("Done! Customer told to resend.")
         return
     if data == "menu":
@@ -275,12 +335,13 @@ async def button_handler(update, context):
         u = q.from_user
         uname = "@" + u.username if u.username else "No username"
         s = context.user_data.get("service", "")
+        sub = context.user_data.get("subtype", "")
         n = context.user_data.get("name", "")
         loc = context.user_data.get("location", "")
         d = context.user_data.get("date", "")
         ph = context.user_data.get("phone", "")
         msg = "CUSTOMER SAYS: I HAVE SENT RECEIPT!\n"
-        msg += "Service: " + s + "\nName: " + n + "\nLocation: " + loc + "\n"
+        msg += "Service: " + s + "\nType: " + sub + "\nName: " + n + "\nLocation: " + loc + "\n"
         msg += "Date: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         kb = InlineKeyboardMarkup([
             [InlineKeyboardButton("👉 Payment Received", callback_data="confirm_" + str(u.id))],
@@ -289,7 +350,7 @@ async def button_handler(update, context):
         await context.bot.send_message(chat_id=OWNER_ID, text=msg, reply_markup=kb)
         return
     if data in SERVICES:
-        await q.message.reply_text(SERVICES[data], reply_markup=kb_back())
+        await q.message.reply_text(SERVICES[data], reply_markup=kb_service_book(data))
         return
     if data == "call":
         await q.message.reply_text("Call Us: " + PHONE, reply_markup=kb_back())
@@ -300,10 +361,16 @@ async def button_handler(update, context):
     if data == "book":
         await q.message.reply_text("BOOKING - Step 1", reply_markup=kb_book())
         return
+    if data in SUB_LABEL:
+        context.user_data["subtype"] = SUB_LABEL[data]
+        context.user_data["booking_step"] = "name"
+        await q.message.reply_text("You selected: " + context.user_data.get("service", "") + "\n" + SUB_LABEL[data] + "\nWhat is your full name?")
+        return
     if data in BOOK_MAP:
         context.user_data["service"] = BOOK_MAP[data]
-        context.user_data["booking_step"] = "name"
-        await q.message.reply_text("You selected: " + BOOK_MAP[data] + "\nWhat is your full name?")
+        context.user_data["book_key"] = data
+        context.user_data["subtype"] = ""
+        await q.message.reply_text("You selected: " + BOOK_MAP[data] + "\nPick one:", reply_markup=kb_sub(data))
         return
 
 async def handle_message(update, context):
@@ -322,12 +389,13 @@ async def handle_message(update, context):
         u = update.message.from_user
         uname = "@" + u.username if u.username else "No username"
         s = context.user_data.get("service", "")
+        sub = context.user_data.get("subtype", "")
         n = context.user_data.get("name", "")
         loc = context.user_data.get("location", "")
         d = context.user_data.get("date", "")
         ph = context.user_data.get("phone", "")
         msg = "CUSTOMER SAYS: I HAVE SENT RECEIPT!\n"
-        msg += "Service: " + s + "\nName: " + n + "\nLocation: " + loc + "\n"
+        msg += "Service: " + s + "\nType: " + sub + "\nName: " + n + "\nLocation: " + loc + "\n"
         msg += "Date: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         kb = InlineKeyboardMarkup([
             [InlineKeyboardButton("👉 Payment Received", callback_data="confirm_" + str(u.id))],
@@ -361,22 +429,23 @@ async def handle_message(update, context):
         context.user_data["phone"] = text
         context.user_data["booking_step"] = None
         s = context.user_data.get("service", "")
+        sub = context.user_data.get("subtype", "")
         n = context.user_data.get("name", "")
         loc = context.user_data.get("location", "")
         d = context.user_data.get("date", "")
         ph = context.user_data.get("phone", "")
         msg = "BOOKING RECEIVED! Thank you " + n + "\n"
-        msg += "Service: " + s + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\n\n"
+        msg += "Service: " + s + "\nType: " + sub + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\n\n"
         msg += pay_text()
         kb = InlineKeyboardMarkup([
             [InlineKeyboardButton("👉 I Have Sent My Receipt", callback_data="receipt_sent")],
-            [InlineKeyboardButton("👉 Send Receipt on WhatsApp", url=wa_link("Hello HS Cleaning, I just booked " + s + " in " + loc))],
+            [InlineKeyboardButton("👉 Send Receipt on WhatsApp", url=wa_link("Hello HS Cleaning, I just booked " + s + " - " + sub + " in " + loc))],
             [InlineKeyboardButton("👉 Main Menu", callback_data="menu")],
         ])
         await update.message.reply_text(msg, reply_markup=kb)
         u = update.message.from_user
         uname = "@" + u.username if u.username else "No username"
-        omsg = "NEW BOOKING!\nService: " + s + "\nName: " + n + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
+        omsg = "NEW BOOKING!\nService: " + s + "\nType: " + sub + "\nName: " + n + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         await context.bot.send_message(chat_id=OWNER_ID, text=omsg)
         return
     await update.message.reply_text("Hello! Welcome to H&S", reply_markup=kb_main())
@@ -387,11 +456,12 @@ async def handle_photo(update, context):
         uname = "@" + u.username if u.username else "No username"
         name = context.user_data.get("name", "Customer")
         service = context.user_data.get("service", "")
+        sub = context.user_data.get("subtype", "")
         loc = context.user_data.get("location", "")
         d = context.user_data.get("date", "")
         ph = context.user_data.get("phone", "")
         await update.message.reply_text("Receipt received! Thank you. We will confirm shortly.")
-        cap = "NEW PAYMENT RECEIPT!\nName: " + name + "\nService: " + service + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
+        cap = "NEW PAYMENT RECEIPT!\nName: " + name + "\nService: " + service + "\nType: " + sub + "\nLocation: " + loc + "\nDate: " + d + "\nPhone: " + ph + "\nTelegram: " + uname
         kb = InlineKeyboardMarkup([
             [InlineKeyboardButton("👉 Payment Received", callback_data="confirm_" + str(u.id))],
             [InlineKeyboardButton("👉 Receipt Not Clear", callback_data="reject_" + str(u.id))],
